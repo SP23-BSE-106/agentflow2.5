@@ -35,7 +35,7 @@ import type {
 import { requireCredentialField } from './adapters/shared'
 
 export type DefinitionAuth = {
-  kind: IntegrationAuthKind
+  kind: Exclude<IntegrationAuthKind, 'smtp'>
   /** Credential field holding the token/key. */
   field: string
   /** Where the credential travels: a header, a query parameter, or

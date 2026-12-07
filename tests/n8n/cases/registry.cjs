@@ -11,9 +11,9 @@
 // '@/...' to the compiled tree, so these are the real modules.
 const { test, assert } = require('../harness.cjs')
 const { registerNodeType, getNodeType, defaultVersion, listNodeTypes } = require('@/lib/nodes/registry')
-// Importing the aggregate registers all 117 descriptions: 17 core +
-// 100 integrations (MERGE-2, AF-011/012: Gmail, Google Sheets,
-// Google Drive, Slack; AF-021: 8 Tier-1 + 88 Tier-2).
+// Importing the aggregate registers all 118 descriptions: 17 core +
+// 101 integrations (MERGE-2, AF-011/012: Gmail API, Gmail SMTP,
+// Google Sheets, Google Drive, Slack; AF-021: 8 Tier-1 + 88 Tier-2).
 require('@/lib/nodes/index')
 // Populates the integrations registry so the integration expectations
 // below can be derived from the live catalog (same pattern as the
@@ -24,8 +24,8 @@ const { listIntegrations } = require('@/lib/integrations/registry')
 // The 17 core + 4 shipped integration descriptions, checked exactly.
 // The other 96 integrations are checked against the live registry
 // below, so the palette can only grow deliberately.
-const CORE_AND_SHIPPED_COUNT = 21
-const TOTAL_NODE_TYPES = 117 // 17 core + 100 integrations (AF-021)
+const CORE_AND_SHIPPED_COUNT = 22
+const TOTAL_NODE_TYPES = 118 // 17 core + 101 integrations (AF-021)
 
 const EXPECTED = [
   { name: 'webhook', displayName: 'Webhook', group: ['trigger'] },
@@ -49,15 +49,16 @@ const EXPECTED = [
   // Integration nodes (MERGE-2, AF-011/012): one description each,
   // registered by registerIntegrationNodeTypes() in the aggregate.
   { name: 'gmail', displayName: 'Gmail', group: ['output'] },
+  { name: 'gmailSmtp', displayName: 'Gmail SMTP', group: ['output'] },
   { name: 'googleSheets', displayName: 'Google Sheets', group: ['output'] },
   { name: 'googleDrive', displayName: 'Google Drive', group: ['output'] },
   { name: 'slack', displayName: 'Slack', group: ['output'] },
 ]
 
-test('all 117 node types are registered (17 core + 100 integrations)', () => {
+test('all 118 node types are registered (17 core + 101 integrations)', () => {
   const all = listNodeTypes()
   assert.strictEqual(all.length, TOTAL_NODE_TYPES, `expected ${TOTAL_NODE_TYPES} types, got ${all.length}: ${all.map((d) => d.name).join(', ')}`)
-  assert.strictEqual(all.length, CORE_AND_SHIPPED_COUNT + listIntegrations().length - 4, '17 core + 4 shipped + 96 derived = 117')
+  assert.strictEqual(all.length, CORE_AND_SHIPPED_COUNT + listIntegrations().length - 5, '17 core + 5 shipped + 96 derived = 118')
   for (const expected of EXPECTED) {
     const desc = getNodeType(expected.name)
     assert.ok(desc, `${expected.name} is registered`)
@@ -111,7 +112,7 @@ test('listNodeTypes filters by group', () => {
   assert.deepStrictEqual(byNames('trigger'), ['errorTrigger', 'executeWorkflowTrigger', 'formTrigger', 'manualTrigger', 'schedule', 'webhook'])
   assert.deepStrictEqual(byNames('transform'), ['code', 'executeWorkflow', 'if', 'merge', 'set', 'splitInBatches', 'switch'])
   // Every integration node lives in the output group (AF-021), so the
-  // output list is the two core output nodes plus all 100 adapters.
+  // output list is the two core output nodes plus all 101 adapters.
   const expectedOutput = ['httpRequest', 'respondToWebhook', ...listIntegrations().map((a) => a.id)].sort()
   assert.deepStrictEqual(byNames('output'), expectedOutput)
   assert.deepStrictEqual(byNames('organisation'), ['wait'])
@@ -196,9 +197,9 @@ test('credentials are declared only where the node genuinely needs one', () => {
   const http = getNodeType('httpRequest')
   assert.ok(Array.isArray(http.credentials) && http.credentials.length > 0, 'HTTP Request declares credentials')
   assert.ok(http.credentials.every((c) => c.required === false), 'HTTP Request credentials are optional')
-  // MERGE-2 (AF-011/012): the four shipped integration nodes genuinely
+  // MERGE-2 (AF-011/012): the five shipped integration nodes genuinely
   // need a credential — exactly one required entry naming the
-  // provider's type. MERGE-5 (AF-021): the same rule covers all 100
+  // provider's type. MERGE-5 (AF-021): the same rule covers all 101
   // integration nodes, derived from the live registry instead of a
   // hardcoded four.
   const INTEGRATION_CREDENTIALS = {}

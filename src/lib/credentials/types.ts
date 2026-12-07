@@ -21,7 +21,7 @@
  * (`activeCampaignAuth`, `workableAuth`, `harvestAuth`, `plaidAuth`)
  * were removed from `src/lib/integrations/credentials.ts` and are
  * deliberately absent here — the two tables now agree exactly on the
- * 27 in-use integration types plus the 3 generic HTTP types.
+ * 28 in-use integration types plus the 3 generic HTTP types.
  */
 
 export type CredentialField = {
@@ -39,6 +39,14 @@ export type CredentialType = {
 }
 
 export const CREDENTIAL_TYPES: Record<string, CredentialType> = {
+  gmailSmtp: {
+    name: 'gmailSmtp',
+    displayName: 'Gmail SMTP',
+    properties: [
+      { name: 'username', displayName: 'Gmail address', type: 'string', required: true },
+      { name: 'appPassword', displayName: 'Google app password', type: 'password', required: true, secret: true },
+    ],
+  },
   httpBasicAuth: {
     name: 'httpBasicAuth',
     displayName: 'Basic Auth',

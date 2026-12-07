@@ -13,7 +13,7 @@
  * (`src/lib/credentials/types.ts` `CREDENTIAL_TYPES`) mirrors every
  * in-use type here — MERGE-2 added `googleOAuth2` + `slackBotToken`,
  * MERGE-5 (AF-021) added the other 25. The two tables agree exactly
- * on the 27 in-use integration types; the four types whose apps were
+ * on the 28 in-use integration types; the four types whose apps were
  * swapped out of the catalog were removed from this file in MERGE-5.
  * Saving/loading works through the type-agnostic store; the mirror is
  * UI + belt-and-braces (the store's own required-field check).
@@ -34,6 +34,14 @@ export type IntegrationCredentialType = {
 }
 
 export const INTEGRATION_CREDENTIAL_TYPES: Record<string, IntegrationCredentialType> = {
+  gmailSmtp: {
+    name: 'gmailSmtp',
+    displayName: 'Gmail SMTP',
+    properties: [
+      { name: 'username', displayName: 'Gmail address', type: 'string', required: true },
+      { name: 'appPassword', displayName: 'Google app password', type: 'password', required: true, secret: true },
+    ],
+  },
   googleOAuth2: {
     name: 'googleOAuth2',
     displayName: 'Google OAuth2',

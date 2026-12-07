@@ -6,10 +6,10 @@
  * lanes expose their descriptions through their own register modules and
  * the coordinator wires them in at merge time.
  *
- * MERGE-2 (AF-011/012): the four integration descriptions
- * (Gmail / Google Sheets / Google Drive / Slack) are wired in below via
- * registerIntegrationNodeTypes() — the palette now lists 117 registry
- * types (17 core + 100 integrations, AF-021).
+ * MERGE-2 (AF-011/012): the shipped integration descriptions
+ * (Gmail API / Gmail SMTP / Google Sheets / Google Drive / Slack) are
+ * wired in below via registerIntegrationNodeTypes() — the palette now
+ * lists 118 registry types (17 core + 101 integrations, AF-021).
  */
 
 import { registerNodeAlias, registerNodeType } from './registry';
@@ -33,8 +33,8 @@ import {
 } from './descriptions/flow';
 // Multi-agent team nodes (merge-time wiring — see the module doc comment).
 import { askDescription } from './descriptions/team';
-// Integration nodes (MERGE-2, AF-011/012): Gmail, Google Sheets,
-// Google Drive, Slack — registered via registerIntegrationNodeTypes()
+// Integration nodes (MERGE-2, AF-011/012): Gmail API, Gmail SMTP,
+// Google Sheets, Google Drive, Slack — registered via registerIntegrationNodeTypes()
 // below, next to the other description imports.
 import { registerIntegrationNodeTypes } from './descriptions/integrations';
 
@@ -71,8 +71,8 @@ for (const desc of CORE_NODE_DESCRIPTIONS) {
   registerNodeType(desc);
 }
 
-// MERGE-2 (AF-011/012): register the four integration node types
-// (Gmail / Google Sheets / Google Drive / Slack). Explicit call, no
+// MERGE-2 (AF-011/012): register the shipped integration node types
+// (Gmail API / Gmail SMTP / Google Sheets / Google Drive / Slack). Explicit call, no
 // import side effect — the descriptions module only registers when
 // this runs, once, next to the core registrations above.
 registerIntegrationNodeTypes();

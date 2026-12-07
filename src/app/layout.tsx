@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import FirstVisitRedirect from "@/components/welcome/FirstVisitRedirect";
 import FontStylesheetLoader from "@/components/layout/FontStylesheetLoader";
@@ -25,7 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <Script
+          id="agentflow-theme"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+        />
         {/* Optional, non-blocking IBM Plex load (media="print" swap): the
             --font-sans / --font-mono stacks in globals.css stand alone
             if this never arrives. */}

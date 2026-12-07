@@ -15,8 +15,8 @@
  * (`src/lib/nodes/schemas`) pick them up automatically once
  * registered — no second copy of the config shape anywhere.
  *
- * The four shipped integrations (Gmail, Google Sheets, Google Drive,
- * Slack) keep hand-written descriptions. Every other adapter gets a
+ * The five shipped integrations (Gmail API, Gmail SMTP, Google Sheets,
+ * Google Drive, Slack) keep hand-written descriptions. Every other adapter gets a
  * derived description with the same shape (AF-021): its operations as
  * the options list, its credential type, and the generic integration
  * executor.
@@ -88,6 +88,14 @@ export const gmailDescription: NodeDescription = integrationDescription(
   'Reads, searches, and sends email with the connected Google account.',
 )
 
+export const gmailSmtpDescription: NodeDescription = integrationDescription(
+  'gmailSmtp',
+  'Gmail SMTP',
+  'gmailSmtp',
+  [{ name: 'Send Email', value: 'sendEmail' }],
+  'Sends email through Gmail with a saved Google app password.',
+)
+
 export const googleSheetsDescription: NodeDescription = integrationDescription(
   'googleSheets',
   'Google Sheets',
@@ -130,14 +138,15 @@ export const slackDescription: NodeDescription = integrationDescription(
 
 export const INTEGRATION_NODE_DESCRIPTIONS = [
   gmailDescription,
+  gmailSmtpDescription,
   googleSheetsDescription,
   googleDriveDescription,
   slackDescription,
 ] as const
 
-/** Register the four hand-written integration descriptions plus a
+/** Register the five hand-written integration descriptions plus a
  *  derived description for every adapter in the generated metadata
- *  (AF-021; the metadata excludes the four hand-written ids by
+ *  (AF-021; the metadata excludes the five hand-written ids by
  *  construction). Throws on a duplicate registration, like every
  *  other description. */
 export function registerIntegrationNodeTypes(): void {

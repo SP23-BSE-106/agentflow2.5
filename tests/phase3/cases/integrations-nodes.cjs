@@ -63,9 +63,9 @@ function ensureDescriptions() {
 
 // ── Descriptions ─────────────────────────────────────────────────────
 
-test('integrations nodes: all 100 descriptions register and resolve (AF-021)', () => {
+test('integrations nodes: all 101 descriptions register and resolve (AF-021)', () => {
   ensureDescriptions()
-  for (const name of ['gmail', 'googleSheets', 'googleDrive', 'slack']) {
+  for (const name of ['gmail', 'gmailSmtp', 'googleSheets', 'googleDrive', 'slack']) {
     const desc = getNodeType(name)
     assert.ok(desc, `${name} resolves`)
     assert.strictEqual(desc.version, 1)
@@ -73,7 +73,7 @@ test('integrations nodes: all 100 descriptions register and resolve (AF-021)', (
     assert.ok(desc.properties.some((prop) => prop.name === 'parameters'))
   }
   const names = listNodeTypes().map((desc) => desc.name)
-  for (const name of ['gmail', 'googleSheets', 'googleDrive', 'slack']) {
+  for (const name of ['gmail', 'gmailSmtp', 'googleSheets', 'googleDrive', 'slack']) {
     assert.ok(names.includes(name), `${name} is listed`)
   }
   // Every registered integration has a derived description with the
@@ -212,16 +212,16 @@ test('integrations nodes: Slack executor posts through the stub', async () => {
 
 // ── API routes ───────────────────────────────────────────────────────
 
-test('integrations routes: guest lists all 100 providers, all disconnected, no OAuth flow claimed', async () => {
+test('integrations routes: guest lists all 101 providers, all disconnected, no OAuth flow claimed', async () => {
   asGuest()
   const res = await integrationsRoute.GET()
   assert.strictEqual(res.status, 200)
   const body = await readJson(res)
   assert.strictEqual(body.guest, true)
-  assert.strictEqual(body.integrations.length, 100)
+  assert.strictEqual(body.integrations.length, 101)
   const ids = body.integrations.map((entry) => entry.id).sort()
-  assert.strictEqual(new Set(ids).size, 100, 'API ids must be unique')
-  for (const id of ['gmail', 'googleDrive', 'googleSheets', 'slack']) {
+  assert.strictEqual(new Set(ids).size, 101, 'API ids must be unique')
+  for (const id of ['gmail', 'gmailSmtp', 'googleDrive', 'googleSheets', 'slack']) {
     assert.ok(ids.includes(id), `shipped provider ${id} is listed`)
   }
   for (const entry of body.integrations) {
@@ -279,6 +279,22 @@ test('integrations routes: connect by fields, status flips, user B sees nothing'
 
   const status = await providerRoute.GET(req('http://test/api/integrations/slack', { method: 'GET' }), {
     params: Promise.resolve({ provider: 'slack' }),
+  })
+
+  test('integrations routes: Gmail SMTP stores the app password encrypted and never returns it', async () => {
+    asUserA()
+    const fields = { username: 'sender@gmail.com', appPassword: 'test-gmail-app-password' }
+    const res = await providerRoute.POST(
+      req('http://test/api/integrations/gmailSmtp', { body: { action: 'connect', name: 'sender account', fields } }),
+      { params: Promise.resolve({ provider: 'gmailSmtp' }) },
+    )
+    assert.strictEqual(res.status, 201)
+    const body = await readJson(res)
+    assert.strictEqual(body.connected, true)
+    assert.ok(body.credentialId)
+    assert.ok(!JSON.stringify(body).includes(fields.appPassword))
+    const stored = await getCredential(USER_A, body.credentialId)
+    assert.strictEqual(stored.fields.appPassword, fields.appPassword)
   })
   assert.strictEqual((await readJson(status)).connected, true)
 

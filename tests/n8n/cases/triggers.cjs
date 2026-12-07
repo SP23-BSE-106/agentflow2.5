@@ -41,7 +41,7 @@ const {
   runFormSubmission,
 } = require('@/lib/triggers/forms')
 // Trigger descriptions are canonical in Lane E's registry — importing
-// the aggregate registers all 117 descriptions (17 core + 100
+// the aggregate registers all 118 descriptions (17 core + 101
 // integrations, see registry.cjs).
 require('@/lib/nodes/index')
 const {

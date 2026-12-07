@@ -1,15 +1,16 @@
 /**
  * Integration SDK — barrel (AF-011/AF-012/AF-021).
  *
- * Importing this module registers the full catalog: the four shipped
- * adapters (Gmail, Google Sheets, Google Drive, Slack), the eight
- * hand-written Tier-1 adapters, and the 88 declarative Tier-2
- * definitions — 100 integrations in total. Adding an integration
+ * Importing this module registers the full catalog: the five shipped
+ * adapters (Gmail API, Gmail SMTP, Google Sheets, Google Drive, Slack),
+ * the eight hand-written Tier-1 adapters, and the 88 declarative Tier-2
+ * definitions — 101 integrations in total. Adding an integration
  * means writing one adapter file (or one definition entry) and one
  * `register…Adapter()` line here — nothing else changes.
  */
 
 import { registerGmailAdapter } from './adapters/gmail'
+import { registerGmailSmtpAdapter } from './adapters/gmailSmtp'
 import { registerSheetsAdapter } from './adapters/sheets'
 import { registerDriveAdapter } from './adapters/drive'
 import { registerSlackAdapter } from './adapters/slack'
@@ -26,6 +27,7 @@ import { TIER2_DEFINITIONS } from './definitions'
 import { registerIntegration } from './registry'
 
 registerGmailAdapter()
+registerGmailSmtpAdapter()
 registerSheetsAdapter()
 registerDriveAdapter()
 registerSlackAdapter()
@@ -42,6 +44,7 @@ for (const definition of TIER2_DEFINITIONS) {
 }
 
 export { gmailAdapter } from './adapters/gmail'
+export { gmailSmtpAdapter } from './adapters/gmailSmtp'
 export { sheetsAdapter } from './adapters/sheets'
 export { driveAdapter } from './adapters/drive'
 export { slackAdapter } from './adapters/slack'

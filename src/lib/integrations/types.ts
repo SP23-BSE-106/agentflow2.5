@@ -16,10 +16,9 @@
 
 import type { z } from 'zod'
 
-/** How an adapter authenticates. `oauth2` = bearer access token from an
- *  OAuth2 credential (Google); `token` = a static token sent as a header
- *  (Slack bot token). No adapter invents a third kind. */
-export type IntegrationAuthKind = 'oauth2' | 'token'
+/** How an adapter authenticates: OAuth2 bearer, static API token, or
+ *  a provider-specific SMTP credential. */
+export type IntegrationAuthKind = 'oauth2' | 'token' | 'smtp'
 
 export type IntegrationAuth = {
   kind: IntegrationAuthKind

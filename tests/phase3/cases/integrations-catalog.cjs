@@ -1,7 +1,7 @@
 /**
  * Integration catalog tests (AF-021).
  *
- * Parameterized over EVERY adapter in the catalog (100): schema-valid
+ * Parameterized over EVERY adapter in the catalog (101): schema-valid
  * definition, at least one operation, correct request construction
  * (method + URL + auth) through the stub transport for the first
  * operation, a real brand SVG on disk for every app, and a logo in
@@ -11,7 +11,7 @@
  * below are test fixtures (test-… markers). No real provider is
  * called, and no live logo host is hit — the files on disk are the
  * evidence. What this file does NOT prove: a real call to any of the
- * 100 providers — that needs a real account per provider and is
+ * 101 providers — that needs a real account per provider and is
  * NOT_TESTED at this level.
  */
 'use strict'
@@ -116,12 +116,12 @@ function substituteTemplate(template, values) {
 
 // ── Catalog shape ────────────────────────────────────────────────────
 
-test('integrations catalog: exactly 100 adapters, unique ids, every one has a logo, a category, and operations', () => {
+test('integrations catalog: exactly 101 adapters, unique ids, every one has a logo, a category, and operations', () => {
   const adapters = listIntegrations()
-  assert.strictEqual(adapters.length, 100)
+  assert.strictEqual(adapters.length, 101)
   const ids = adapters.map((a) => a.id)
-  assert.strictEqual(new Set(ids).size, 100, 'adapter ids must be unique')
-  for (const id of ['gmail', 'googleSheets', 'googleDrive', 'slack']) {
+  assert.strictEqual(new Set(ids).size, 101, 'adapter ids must be unique')
+  for (const id of ['gmail', 'gmailSmtp', 'googleSheets', 'googleDrive', 'slack']) {
     assert.ok(ids.includes(id), `shipped adapter ${id} is still registered`)
   }
   for (const adapter of adapters) {
@@ -146,7 +146,7 @@ test('integrations catalog: generated node metadata matches the live registry ex
   // into the client bundle). This test is the drift guard: any adapter
   // added, removed, renamed, or re-operated must re-run the generator.
   const { INTEGRATION_NODE_META } = require('@/lib/integrations/catalog-meta')
-  const handWritten = new Set(['gmail', 'googleSheets', 'googleDrive', 'slack'])
+  const handWritten = new Set(['gmail', 'gmailSmtp', 'googleSheets', 'googleDrive', 'slack'])
   const derived = listIntegrations().filter((adapter) => !handWritten.has(adapter.id))
   assert.strictEqual(INTEGRATION_NODE_META.length, derived.length)
   assert.strictEqual(INTEGRATION_NODE_META.length, 96)
@@ -373,9 +373,9 @@ test('integrations catalog: GET /api/integrations returns a logo and category fo
   assert.strictEqual(res.status, 200)
   const body = await readJson(res)
   assert.strictEqual(body.guest, true)
-  assert.strictEqual(body.integrations.length, 100)
+  assert.strictEqual(body.integrations.length, 101)
   const ids = body.integrations.map((entry) => entry.id)
-  assert.strictEqual(new Set(ids).size, 100, 'API ids must be unique')
+  assert.strictEqual(new Set(ids).size, 101, 'API ids must be unique')
   for (const entry of body.integrations) {
     assert.strictEqual(entry.connected, false)
     assert.ok(entry.logo && entry.logo.startsWith('/integrations/') && entry.logo.endsWith('.svg'), `${entry.id}: API entry needs a logo`)

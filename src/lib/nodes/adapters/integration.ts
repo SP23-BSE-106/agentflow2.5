@@ -16,7 +16,7 @@
  * calling `makeIntegrationExecutor('<provider>')`, one description
  * file entry, and one executor-map entry at merge time.
  *
- * Importing this module registers the four shipped adapters (via the
+ * Importing this module registers the shipped adapters (via the
  * integrations barrel) so the executors always find them.
  */
 

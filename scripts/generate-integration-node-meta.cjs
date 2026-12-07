@@ -33,7 +33,7 @@ const path = require('node:path')
 require('@/lib/integrations') // registers the whole catalog
 const { listIntegrations } = require('@/lib/integrations/registry')
 
-const HAND_WRITTEN = new Set(['gmail', 'googleSheets', 'googleDrive', 'slack'])
+const HAND_WRITTEN = new Set(['gmail', 'gmailSmtp', 'googleSheets', 'googleDrive', 'slack'])
 
 const entries = listIntegrations()
   .filter((adapter) => !HAND_WRITTEN.has(adapter.id))

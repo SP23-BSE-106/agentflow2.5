@@ -17,9 +17,11 @@ const { IntegrationError, normalizeProviderError, normalizeTransportError } = re
 const { validateIntegrationCredentialFields } = require('@/lib/integrations/credentials')
 require('@/lib/integrations') // registers the full catalog
 const { gmailAdapter } = require('@/lib/integrations/adapters/gmail')
+const { gmailSmtpAdapter } = require('@/lib/integrations/adapters/gmailSmtp')
 const { sheetsAdapter } = require('@/lib/integrations/adapters/sheets')
 const { driveAdapter } = require('@/lib/integrations/adapters/drive')
 const { slackAdapter } = require('@/lib/integrations/adapters/slack')
+const nodemailer = require('nodemailer')
 
 const GOOGLE_CREDS = {
   accessToken: 'test-access-token',
@@ -37,14 +39,14 @@ function jsonRoute(method, pattern, status, json) {
 
 // ── Registry ─────────────────────────────────────────────────────────
 
-test('integrations SDK: registry holds the full 100-app catalog (AF-021)', () => {
+test('integrations SDK: registry holds the full 101-app catalog (AF-021)', () => {
   const adapters = listIntegrations()
-  assert.strictEqual(adapters.length, 100)
+  assert.strictEqual(adapters.length, 101)
   const ids = adapters.map((a) => a.id).sort()
-  assert.strictEqual(new Set(ids).size, 100, 'adapter ids must be unique')
-  // The four shipped adapters are still there, plus the eight Tier-1
+  assert.strictEqual(new Set(ids).size, 101, 'adapter ids must be unique')
+  // The five shipped adapters are still there, plus the eight Tier-1
   // hand-written adapters and the 88 declarative Tier-2 definitions.
-  for (const id of ['gmail', 'googleDrive', 'googleSheets', 'slack']) {
+  for (const id of ['gmail', 'gmailSmtp', 'googleDrive', 'googleSheets', 'slack']) {
     assert.ok(ids.includes(id), `shipped adapter ${id} is still registered`)
   }
   for (const id of ['github', 'notion', 'airtable', 'discord', 'telegram', 'trello', 'asana', 'hubspot']) {
@@ -84,7 +86,60 @@ test('integrations SDK: credential validation names the missing fields, never va
   assert.strictEqual(validateIntegrationCredentialFields('googleOAuth2', GOOGLE_CREDS).ok, true)
   assert.deepStrictEqual(validateIntegrationCredentialFields('slackBotToken', {}).missing, ['token'])
   assert.strictEqual(validateIntegrationCredentialFields('slackBotToken', SLACK_CREDS).ok, true)
+  assert.deepStrictEqual(validateIntegrationCredentialFields('gmailSmtp', {}).missing, ['username', 'appPassword'])
+  assert.strictEqual(gmailSmtpAdapter.validateCredentials({ username: 'sender@gmail.com', appPassword: 'test-app-password' }).ok, true)
+  assert.strictEqual(gmailSmtpAdapter.validateCredentials({ username: 'not-an-email', appPassword: 'test-app-password' }).ok, false)
   assert.strictEqual(validateIntegrationCredentialFields('no-such-type', {}).ok, true)
+})
+
+test('Gmail SMTP sends via Nodemailer with fixed TLS settings and a private saved app password', async () => {
+  const originalCreateTransport = nodemailer.createTransport
+  const calls = []
+  let closed = false
+  nodemailer.createTransport = (options) => {
+    calls.push({ options })
+    return {
+      sendMail: async (message) => {
+        calls[0].message = message
+        return { messageId: '<test-message>', accepted: ['recipient@example.com'], rejected: [] }
+      },
+      close: () => { closed = true },
+    }
+  }
+  try {
+    const result = await gmailSmtpAdapter.execute(
+      'sendEmail',
+      { to: 'recipient@example.com', subject: 'Test', text: 'Hello' },
+      { credentials: { username: 'sender@gmail.com', appPassword: 'test pass word' } },
+    )
+    assert.deepStrictEqual(result.data, {
+      messageId: '<test-message>',
+      acceptedCount: 1,
+      rejectedCount: 0,
+    })
+    assert.strictEqual(calls.length, 1)
+    assert.deepStrictEqual(
+      {
+        host: calls[0].options.host,
+        port: calls[0].options.port,
+        secure: calls[0].options.secure,
+        requireTLS: calls[0].options.requireTLS,
+        auth: calls[0].options.auth,
+      },
+      {
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        requireTLS: true,
+        auth: { user: 'sender@gmail.com', pass: 'testpassword' },
+      },
+    )
+    assert.strictEqual(calls[0].message.from, 'sender@gmail.com')
+    assert.strictEqual(calls[0].message.to, 'recipient@example.com')
+    assert.strictEqual(closed, true)
+  } finally {
+    nodemailer.createTransport = originalCreateTransport
+  }
 })
 
 // ── Error normalisation ──────────────────────────────────────────────
