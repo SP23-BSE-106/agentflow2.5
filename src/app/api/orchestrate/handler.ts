@@ -249,6 +249,11 @@ async function run(
   ) {
     return unregisterTestWebhookDelete(request, path[1])
   }
+  // Vercel Cron invokes configured jobs with GET. Keep POST available for
+  // authenticated manual checks and existing callers.
+  if (method === 'GET' && path.length === 2 && path[0] === 'triggers' && path[1] === 'check') {
+    return triggersCheckPost(request)
+  }
   if (method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405)
   }

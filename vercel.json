@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/triggers/check",
-      "schedule": "* * * * *"
+      "schedule": "0 0 * * *"
     }
   ],
   "installCommand": "npm ci"

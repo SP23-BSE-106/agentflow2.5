@@ -4,8 +4,9 @@
  * 12-function budget holds).
  *
  * Fires due schedules. This is the ONLY thing that fires schedules — a
- * schedule never fires by itself. The Vercel cron entry in `vercel.json`
- * calls this endpoint every minute; a manual POST works the same way.
+ * schedule never fires by itself. The Hobby-compatible Vercel cron entry
+ * in `vercel.json` calls this endpoint once a day; a manual POST works the
+ * same way.
  *
  * Auth: when `CRON_SECRET` is set (Vercel sets it automatically for cron
  * jobs), the caller must send `Authorization: Bearer <CRON_SECRET>`.
@@ -91,8 +92,8 @@ export async function triggersCheckPost(request: NextRequest): Promise<Response>
   }
 
   // Firing schedules runs real (and LLM-spending) work, so the sweep is
-  // throttled (30/min). The Vercel cron calls once a minute; manual hits
-  // share the same bucket. Placed after the CRON_SECRET check above so the
+  // throttled (30/min). Manual hits share the same bucket. Placed after
+  // the CRON_SECRET check above so the
   // legitimate cron caller is never throttled. No origin check: the cron
   // caller is not a browser and sends no Origin.
   const checkRl = await rateLimit(`triggers:check:${getClientIp(request)}`, { windowMs: 60_000, max: 30 })
